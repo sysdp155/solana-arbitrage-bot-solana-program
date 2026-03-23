@@ -1,100 +1,201 @@
-# Solana Arbitrage Bot Program
+# Solana Arbitrage On-Chain Program
 
 ## Overview
 
-This Solana on-chain program implements an **arbitrage bot** that takes advantage of price differences across multiple decentralized automated market makers (AMMs) on the Solana blockchain. The bot utilizes **Cross-Program Invocation (CPI)** to interact with various AMM protocols, enabling complex arbitrage strategies executed atomically within a single transaction.
+This Solana on-chain program implements an **arbitrage bot** that exploits price differences across multiple decentralized exchanges (DEXs) on the Solana blockchain. The program uses **Cross-Program Invocation (CPI)** to interact with various AMM protocols, enabling atomic arbitrage execution within a single transaction.
 
-### Supported AMM Integrations
+### Supported DEX Integrations
 
-- **Raydium AMM**
-- **Raydium CLMM (Concentrated Liquidity Market Maker)**
-- **Raydium CPMM (Constant Product Market Maker)**
-- **Meteora DLMM (Dynamic Liquidity Market Maker)**
-- **Damm (Decentralized AMM)**
-- Others can be added similarly via CPI
+- **Orca (Whirlpool)** - Concentrated liquidity pools
+- **Raydium AMM V4** - Constant product AMM with Serum integration
+- **Meteora DLMM** - Dynamic liquidity market maker
+- **Jupiter Aggregator** - Route-based swap aggregation
+- Extensible architecture for adding more DEXs
 
 ## Features
 
-- Executes arbitrage across multiple AMM protocols by performing token swaps and liquidity operations.
-- Uses Solana Cross-Program Invocation (CPI) to call external AMM program instructions securely and efficiently.
-- Supports concurrent token swaps to exploit price discrepancies.
-- Designed with modular integration enabling addition or removal of AMM protocols easily.
-- Employs Rust and Solana SDK for performance and on-chain reliability.
+- Multi-DEX arbitrage execution across Orca, Raydium, Meteora, and Jupiter
+- Atomic swap execution using Cross-Program Invocation (CPI)
+- State management for tracking swap history and authority
+- Modular swap implementations for easy DEX integration
+- Built with Anchor framework for type safety and developer experience
+- Comprehensive error handling for failed swaps and invalid states
 
 ## Architecture
 
-The program consists of:
+The program is organized into the following modules:
 
-- **Entrypoint:** Handles incoming instructions from transactions.
-- **Processor:** Contains core logic to route instructions and coordinate CPI calls to AMM programs.
-- **CPI Modules:** Wrapper interfaces for interacting with different AMM protocols using CPI.
-- **State Management:** Account data handling for maintaining state if needed.
-- **Error Handling:** Defines program-specific error types for robust failure management.
+- **lib.rs** - Main program entry point with instruction handlers
+- **state/** - Account state definitions
+  - `arbitrage_state.rs` - Arbitrage tracking and route planning
+  - `swap_state.rs` - Raydium swap state management
+- **swaps/** - DEX-specific swap implementations
+  - `orca.rs` - Whirlpool concentrated liquidity swaps
+  - `raydium.rs` - Raydium AMM V4 integration
+  - `meteora.rs` - Meteora DLMM swaps
+  - `jupiter.rs` - Jupiter aggregator routing
+- **error/** - Custom error definitions for swap failures
 
 ## Prerequisites
 
-- Rust (via [rustup](https://rustup.rs/))
-- Solana CLI tools ([Installation guide](https://docs.solana.com/cli/install-solana-cli-tools))
-- Solana cluster access (e.g. Devnet, Testnet, or Mainnet)
+- Rust 1.70+ (via [rustup](https://rustup.rs/))
+- Solana CLI 1.16.15 ([Installation guide](https://docs.solana.com/cli/install-solana-cli-tools))
+- Anchor CLI 0.28.0 ([Installation guide](https://www.anchor-lang.com/docs/installation))
+- Node.js 16+ and Yarn for testing
+- Solana cluster access (Devnet, Testnet, or Mainnet-Beta)
 
 ## Building and Deploying
 
 1. Clone the repository:
+```bash
+git clone <repository-url>
+cd arbitrage-onchain
+```
 
-git clone https://github.com/your-repo/solana-arbitrage-bot.git
-cd solana-arbitrage-bot
+2. Install dependencies:
+```bash
+yarn install
+```
 
-text
+3. Build the program:
+```bash
+anchor build
+```
 
-2. Build the program:
+4. Run tests:
+```bash
+anchor test
+```
 
-cargo build-bpf
+5. Deploy to Devnet:
+```bash
+anchor deploy --provider.cluster devnet
+```
 
-text
-
-3. Deploy to Solana:
-
-solana program deploy target/deploy/solana_arbitrage_bot.so
-
-text
-
-4. Set up required on-chain accounts and permissions as per your deployment configurations.
+6. Update the program ID in `Anchor.toml` and `lib.rs` with your deployed program ID
 
 ## Usage
 
-- Construct transactions that invoke the arbitrage instruction(s).
-- The program will perform CPI calls to target AMM programs to execute swaps or liquidity moves atomically.
-- Monitor program logs for execution details and error reports.
+### Initialize Swap State
+
+Before executing swaps, initialize the Raydium swap state:
+
+```typescript
+await program.methods
+  .initializeRaydiumSwapState()
+  .accounts({
+    swapState: swapStatePDA,
+    authority: wallet.publicKey,
+    systemProgram: SystemProgram.programId,
+  })
+  .rpc();
+```
+
+### Execute Swaps
+
+The program provides four swap instructions:
+
+1. **Orca Swap** - Swap through Orca Whirlpool
+2. **Raydium Swap** - Swap through Raydium AMM V4
+3. **Meteora Swap** - Swap through Meteora DLMM
+4. **Jupiter Swap** - Swap through Jupiter with custom routing
+
+Example Orca swap:
+
+```typescript
+await program.methods
+  .orcaSwap(amountIn, minimumAmountOut)
+  .accounts({
+    tokenProgram: TOKEN_PROGRAM_ID,
+    tokenAuthority: wallet.publicKey,
+    whirlpool: whirlpoolAddress,
+    // ... other accounts
+  })
+  .rpc();
+```
+
+## Program Instructions
+
+### 1. initialize_raydium_swap_state
+Initializes the swap state account for tracking Raydium operations.
+
+### 2. orca_swap
+Executes a swap through Orca Whirlpool using CPI.
+- Parameters: `amount_in`, `minimum_amount_out`
+
+### 3. raydium_swap
+Executes a swap through Raydium AMM V4 with Serum integration.
+- Parameters: `amount_in`, `minimum_amount_out`
+
+### 4. meteora_swap
+Executes a swap through Meteora DLMM pools.
+- Parameters: `amount_in`, `minimum_amount_out`
+
+### 5. jupiter_swap
+Executes a swap through Jupiter aggregator with custom routing.
+- Parameters: `amount_in`, `minimum_amount_out`, `route_data`
 
 ## Cross-Program Invocation (CPI)
 
-This program uses CPI to call external AMM programs for executing swaps and liquidity operations. This involves:
+Each swap module uses CPI to interact with external DEX programs:
 
-- Constructing instruction data specific to each AMM.
-- Passing the correct accounts expected by each AMM program.
-- Safe handling of CPI returns and errors.
+- **Orca**: Direct CPI to Whirlpool program with tick arrays and oracle
+- **Raydium**: CPI with Serum market integration for order book access
+- **Meteora**: CPI using the dynamic-amm SDK for vault operations
+- **Jupiter**: CPI with flexible routing data for multi-hop swaps
 
-The CPI modules abstract away the differences between AMMs and provide a unified interface for arbitrage operations.
+## Error Handling
+
+The program defines custom errors in `error/error.rs`:
+
+- `NoProfit` - Transaction would result in no profit
+- `InvalidState` - Swap attempted with invalid state
+- `NotEnoughFunds` - Insufficient balance for swap
+- `RaydiumSwapFailed` - Raydium CPI call failed
+- `InvalidRaydiumPool` - Invalid Raydium pool configuration
+
+## Security Considerations
+
+- All external accounts are validated by their respective DEX programs
+- Token transfers are atomic within transactions
+- Minimum output amounts protect against slippage
+- Authority checks ensure only authorized users can execute swaps
+- State accounts use PDA (Program Derived Address) for security
+
+## Project Structure
+
+```
+programs/arbitrage-onchain/
+├── src/
+│   ├── lib.rs                    # Main program entry
+│   ├── ix_data.rs               # Instruction data structures
+│   ├── constants/               # Program constants
+│   ├── error/                   # Error definitions
+│   ├── state/                   # Account state structs
+│   │   ├── arbitrage_state.rs  # Arbitrage tracking
+│   │   └── swap_state.rs       # Swap state management
+│   └── swaps/                   # DEX integrations
+│       ├── orca.rs             # Orca Whirlpool
+│       ├── raydium.rs          # Raydium AMM V4
+│       ├── meteora.rs          # Meteora DLMM
+│       └── jupiter.rs          # Jupiter Aggregator
+└── Cargo.toml
+```
 
 ## Contributing
 
-Contributions to support additional AMM protocols or enhance arbitrage strategies are welcome. Please follow standard Rust and Solana program development practices.
+Contributions are welcome! To add a new DEX integration:
 
-## License
+1. Create a new module in `src/swaps/`
+2. Implement the swap accounts struct and process_swap method
+3. Add the instruction handler in `lib.rs`
+4. Export the module in `swaps/mod.rs`
 
-Specify your license here.
+## References
 
----
-
-## References and Resources
-
-- Solana Docs: [Writing Programs](https://docs.solana.com/developing/on-chain-programs/overview)
-- Raydium AMM Program: [Raydium Github](https://github.com/raydium-io/raydium-interface)
-- Meteora DLMM Protocol Docs (if available)
-- Solana CPI Example Templates
-
----
-
-This README provides a structured outline and essential information to get started with the Solana arbitrage bot program integrating multiple AMMs via CPI.
-
-If you want, I can help generate detailed sections for CPI implementation examples, Raydium AMM interaction code snippets, or setup instructions for each integrated AMM protocol.
+- [Anchor Framework](https://www.anchor-lang.com/)
+- [Solana Program Library](https://spl.solana.com/)
+- [Orca Whirlpool SDK](https://github.com/orca-so/whirlpools)
+- [Raydium SDK](https://github.com/raydium-io/raydium-sdk)
+- [Meteora DLMM](https://github.com/MeteoraAg/dlmm-sdk)
+- [Jupiter Aggregator](https://docs.jup.ag/)
