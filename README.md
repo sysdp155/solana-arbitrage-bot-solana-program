@@ -1,84 +1,84 @@
-# Solana Arbitrage On-Chain Program
+# Solana On-Chain Arbitrage Program
 
 ## Overview
 
-This Solana on-chain program implements an **arbitrage bot** that exploits price differences across multiple decentralized exchanges (DEXs) on the Solana blockchain. The program uses **Cross-Program Invocation (CPI)** to interact with various AMM protocols, enabling atomic arbitrage execution within a single transaction.
+An on-chain arbitrage solution built for Solana that capitalizes on pricing inefficiencies between decentralized exchanges. This program leverages **Cross-Program Invocation (CPI)** to communicate with multiple AMM protocols, allowing for atomic arbitrage trades to be completed in one transaction.
 
-### Supported DEX Integrations
+### Integrated DEX Platforms
 
-- **Orca (Whirlpool)** - Concentrated liquidity pools
-- **Raydium AMM V4** - Constant product AMM with Serum integration
-- **Meteora DLMM** - Dynamic liquidity market maker
-- **Jupiter Aggregator** - Route-based swap aggregation
-- Extensible architecture for adding more DEXs
+- **Orca (Whirlpool)** - Pools with concentrated liquidity
+- **Raydium AMM V4** - Constant product market maker integrated with Serum
+- **Meteora DLMM** - Market maker with dynamic liquidity
+- **Jupiter Aggregator** - Swap aggregation based on routing
+- Flexible design supports additional DEX integrations
 
 ## Features
 
-- Multi-DEX arbitrage execution across Orca, Raydium, Meteora, and Jupiter
-- Atomic swap execution using Cross-Program Invocation (CPI)
-- State management for tracking swap history and authority
-- Modular swap implementations for easy DEX integration
-- Built with Anchor framework for type safety and developer experience
-- Comprehensive error handling for failed swaps and invalid states
+- Arbitrage execution spanning Orca, Raydium, Meteora, and Jupiter
+- Atomic swap operations via Cross-Program Invocation
+- Tracking mechanisms for swap history and authorization
+- Swap implementations organized by DEX for straightforward integration
+- Developed using Anchor framework for enhanced type safety and developer productivity
+- Robust error management for swap failures and state validation issues
 
 ## Architecture
 
-The program is organized into the following modules:
+The codebase is structured across these modules:
 
-- **lib.rs** - Main program entry point with instruction handlers
-- **state/** - Account state definitions
-  - `arbitrage_state.rs` - Arbitrage tracking and route planning
-  - `swap_state.rs` - Raydium swap state management
-- **swaps/** - DEX-specific swap implementations
-  - `orca.rs` - Whirlpool concentrated liquidity swaps
-  - `raydium.rs` - Raydium AMM V4 integration
-  - `meteora.rs` - Meteora DLMM swaps
-  - `jupiter.rs` - Jupiter aggregator routing
-- **error/** - Custom error definitions for swap failures
+- **lib.rs** - Program entry with instruction processing
+- **state/** - Definitions for account state
+  - `arbitrage_state.rs` - Route planning and arbitrage metrics
+  - `swap_state.rs` - State management for Raydium operations
+- **swaps/** - DEX-specific integration logic
+  - `orca.rs` - Whirlpool concentrated liquidity operations
+  - `raydium.rs` - Raydium AMM V4 connectivity
+  - `meteora.rs` - Meteora DLMM operations
+  - `jupiter.rs` - Jupiter aggregator route handling
+- **error/** - Error type definitions for swap operations
 
 ## Prerequisites
 
-- Rust 1.70+ (via [rustup](https://rustup.rs/))
-- Solana CLI 1.16.15 ([Installation guide](https://docs.solana.com/cli/install-solana-cli-tools))
-- Anchor CLI 0.28.0 ([Installation guide](https://www.anchor-lang.com/docs/installation))
-- Node.js 16+ and Yarn for testing
-- Solana cluster access (Devnet, Testnet, or Mainnet-Beta)
+- Rust 1.70+ (install via [rustup](https://rustup.rs/))
+- Solana CLI 1.16.15 (see [Installation guide](https://docs.solana.com/cli/install-solana-cli-tools))
+- Anchor CLI 0.28.0 (see [Installation guide](https://www.anchor-lang.com/docs/installation))
+- Node.js 16+ with Yarn for running tests
+- Access to a Solana cluster (Devnet, Testnet, or Mainnet-Beta)
 
 ## Building and Deploying
 
-1. Clone the repository:
+1. Clone this repository:
 ```bash
 git clone <repository-url>
 cd arbitrage-onchain
 ```
 
-2. Install dependencies:
+2. Install required dependencies:
 ```bash
 yarn install
 ```
 
-3. Build the program:
+3. Compile the program:
 ```bash
 anchor build
 ```
 
-4. Run tests:
+4. Execute tests:
 ```bash
 anchor test
 ```
 
-5. Deploy to Devnet:
+5. Deploy to the Devnet cluster:
 ```bash
 anchor deploy --provider.cluster devnet
 ```
 
-6. Update the program ID in `Anchor.toml` and `lib.rs` with your deployed program ID
+6. Replace the program ID in both `Anchor.toml` and `lib.rs` with your deployment address
 
 ## Usage
 
 ### Initialize Swap State
 
-Before executing swaps, initialize the Raydium swap state:
+Set up the Raydium swap state before performing any swaps:
 
 ```typescript
 await program.methods
@@ -93,14 +93,14 @@ await program.methods
 
 ### Execute Swaps
 
-The program provides four swap instructions:
+Four distinct swap instructions are available:
 
-1. **Orca Swap** - Swap through Orca Whirlpool
-2. **Raydium Swap** - Swap through Raydium AMM V4
-3. **Meteora Swap** - Swap through Meteora DLMM
-4. **Jupiter Swap** - Swap through Jupiter with custom routing
+1. **Orca Swap** - Execute trades via Orca Whirlpool
+2. **Raydium Swap** - Execute trades via Raydium AMM V4
+3. **Meteora Swap** - Execute trades via Meteora DLMM
+4. **Jupiter Swap** - Execute trades via Jupiter with routing customization
 
-Example Orca swap:
+Example for executing an Orca swap:
 
 ```typescript
 await program.methods
@@ -117,79 +117,79 @@ await program.methods
 ## Program Instructions
 
 ### 1. initialize_raydium_swap_state
-Initializes the swap state account for tracking Raydium operations.
+Creates the swap state account for monitoring Raydium transactions.
 
 ### 2. orca_swap
-Executes a swap through Orca Whirlpool using CPI.
+Performs a swap via Orca Whirlpool through CPI.
 - Parameters: `amount_in`, `minimum_amount_out`
 
 ### 3. raydium_swap
-Executes a swap through Raydium AMM V4 with Serum integration.
+Performs a swap via Raydium AMM V4 with Serum connectivity.
 - Parameters: `amount_in`, `minimum_amount_out`
 
 ### 4. meteora_swap
-Executes a swap through Meteora DLMM pools.
+Performs a swap via Meteora DLMM pool infrastructure.
 - Parameters: `amount_in`, `minimum_amount_out`
 
 ### 5. jupiter_swap
-Executes a swap through Jupiter aggregator with custom routing.
+Performs a swap via Jupiter aggregator with routing customization.
 - Parameters: `amount_in`, `minimum_amount_out`, `route_data`
 
 ## Cross-Program Invocation (CPI)
 
-Each swap module uses CPI to interact with external DEX programs:
+Every swap module communicates with external DEX programs through CPI:
 
-- **Orca**: Direct CPI to Whirlpool program with tick arrays and oracle
-- **Raydium**: CPI with Serum market integration for order book access
-- **Meteora**: CPI using the dynamic-amm SDK for vault operations
-- **Jupiter**: CPI with flexible routing data for multi-hop swaps
+- **Orca**: Direct invocation to Whirlpool program including tick arrays and oracle data
+- **Raydium**: Invocation with Serum market connectivity for order book interaction
+- **Meteora**: Invocation utilizing the dynamic-amm SDK for vault management
+- **Jupiter**: Invocation with adaptable routing data for multi-step swaps
 
 ## Error Handling
 
-The program defines custom errors in `error/error.rs`:
+Custom error types are defined in `error/error.rs`:
 
-- `NoProfit` - Transaction would result in no profit
-- `InvalidState` - Swap attempted with invalid state
-- `NotEnoughFunds` - Insufficient balance for swap
-- `RaydiumSwapFailed` - Raydium CPI call failed
-- `InvalidRaydiumPool` - Invalid Raydium pool configuration
+- `NoProfit` - Trade would not generate profit
+- `InvalidState` - Swap operation attempted with corrupted state
+- `NotEnoughFunds` - Account balance insufficient for swap
+- `RaydiumSwapFailed` - Raydium CPI invocation unsuccessful
+- `InvalidRaydiumPool` - Raydium pool setup is invalid
 
 ## Security Considerations
 
-- All external accounts are validated by their respective DEX programs
-- Token transfers are atomic within transactions
-- Minimum output amounts protect against slippage
-- Authority checks ensure only authorized users can execute swaps
-- State accounts use PDA (Program Derived Address) for security
+- External account validation is performed by respective DEX programs
+- Token operations execute atomically within single transactions
+- Minimum output parameters provide slippage protection
+- Authorization verification ensures only permitted users execute swaps
+- State accounts leverage PDA (Program Derived Address) for enhanced security
 
 ## Project Structure
 
 ```
 programs/arbitrage-onchain/
 ├── src/
-│   ├── lib.rs                    # Main program entry
-│   ├── ix_data.rs               # Instruction data structures
-│   ├── constants/               # Program constants
-│   ├── error/                   # Error definitions
-│   ├── state/                   # Account state structs
-│   │   ├── arbitrage_state.rs  # Arbitrage tracking
-│   │   └── swap_state.rs       # Swap state management
-│   └── swaps/                   # DEX integrations
-│       ├── orca.rs             # Orca Whirlpool
-│       ├── raydium.rs          # Raydium AMM V4
-│       ├── meteora.rs          # Meteora DLMM
-│       └── jupiter.rs          # Jupiter Aggregator
+│   ├── lib.rs                    # Program entry point
+│   ├── ix_data.rs               # Instruction data definitions
+│   ├── constants/               # Constant values
+│   ├── error/                   # Error type definitions
+│   ├── state/                   # Account state structures
+│   │   ├── arbitrage_state.rs  # Arbitrage metrics tracking
+│   │   └── swap_state.rs       # Swap state handling
+│   └── swaps/                   # DEX integration modules
+│       ├── orca.rs             # Orca Whirlpool integration
+│       ├── raydium.rs          # Raydium AMM V4 integration
+│       ├── meteora.rs          # Meteora DLMM integration
+│       └── jupiter.rs          # Jupiter Aggregator integration
 └── Cargo.toml
 ```
 
 ## Contributing
 
-Contributions are welcome! To add a new DEX integration:
+We welcome new contributions! To integrate an additional DEX:
 
-1. Create a new module in `src/swaps/`
-2. Implement the swap accounts struct and process_swap method
-3. Add the instruction handler in `lib.rs`
-4. Export the module in `swaps/mod.rs`
+1. Add a new module file in `src/swaps/`
+2. Define the swap accounts structure and implement process_swap logic
+3. Register the instruction handler in `lib.rs`
+4. Export your module through `swaps/mod.rs`
 
 ## References
 
